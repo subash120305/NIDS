@@ -1,0 +1,211 @@
+# NIDS Configuration File
+
+# Data Generation Settings
+data_generation:
+  num_logs: 50000
+  noise_ratio: 0.05
+  attack_ratio: 0.30  # Percentage of malicious traffic
+  output_dir: "data"
+  
+# Model Training Settings
+models:
+  random_forest:
+    n_estimators: 200
+    max_depth: 20
+    min_samples_split: 5
+    min_samples_leaf: 2
+    random_state: 42
+    n_jobs: -1
+    
+  xgboost:
+    n_estimators: 200
+    learning_rate: 0.1
+    max_depth: 10
+    subsample: 0.8
+    colsample_bytree: 0.8
+    random_state: 42
+    
+  neural_network:
+    hidden_layers: [128, 64, 32]
+    activation: "relu"
+    dropout_rate: 0.3
+    learning_rate: 0.001
+    batch_size: 128
+    epochs: 50
+    validation_split: 0.2
+    early_stopping_patience: 10
+    
+  ensemble:
+    voting: "soft"  # soft or hard
+    weights: [0.3, 0.4, 0.3]  # RF, XGBoost, NN
+
+# Feature Engineering
+features:
+  numerical:
+    - bytes
+    - src_port
+    - dst_port
+    - duration
+    - packet_count
+    
+  categorical:
+    - protocol
+    - flags
+    
+  engineered:
+    - byte_rate
+    - port_entropy
+    - connection_frequency
+    - time_hour
+    - time_day
+    - time_weekday
+    
+  scaling: "standard"  # standard, minmax, robust
+
+# Detection Settings
+detection:
+  confidence_threshold: 0.75
+  anomaly_threshold: 0.85
+  enable_ensemble: true
+  enable_anomaly_detection: true
+  
+  anomaly_detection:
+    algorithm: "isolation_forest"  # isolation_forest, lof, autoencoder
+    contamination: 0.1
+    
+# MITRE ATT&CK Settings
+mitre:
+  enable_mapping: true
+  technique_version: "v13"
+  confidence_threshold: 0.7
+  
+  techniques:
+    # Command and Control (9 techniques)
+    T1071.001:
+      name: "Application Layer Protocol: Web Protocols"
+      tactic: "Command and Control"
+    
+    T1071.004:
+      name: "Application Layer Protocol: DNS"
+      tactic: "Command and Control"
+      
+    T1095:
+      name: "Non-Application Layer Protocol"
+      tactic: "Command and Control"
+      
+    T1573:
+      name: "Encrypted Channel"
+      tactic: "Command and Control"
+      
+    T1090:
+      name: "Proxy"
+      tactic: "Command and Control"
+      
+    T1571:
+      name: "Non-Standard Port"
+      tactic: "Command and Control"
+      
+    T1572:
+      name: "Protocol Tunneling"
+      tactic: "Command and Control"
+      
+    T1219:
+      name: "Remote Access Software"
+      tactic: "Command and Control"
+    
+    # Exfiltration (4 techniques)
+    T1041:
+      name: "Exfiltration Over C2 Channel"
+      tactic: "Exfiltration"
+      
+    T1048.002:
+      name: "Exfiltration Over Alternative Protocol: FTP"
+      tactic: "Exfiltration"
+      
+    T1048.003:
+      name: "Exfiltration Over Alternative Protocol: DNS"
+      tactic: "Exfiltration"
+    
+    # Discovery (1 technique)
+    T1046:
+      name: "Network Service Scanning"
+      tactic: "Discovery"
+    
+    # Lateral Movement (3 techniques)
+    T1021.001:
+      name: "Remote Services: Remote Desktop Protocol"
+      tactic: "Lateral Movement"
+      
+    T1021.002:
+      name: "Remote Services: SMB/Windows Admin Shares"
+      tactic: "Lateral Movement"
+      
+    T1021.004:
+      name: "Remote Services: SSH"
+      tactic: "Lateral Movement"
+    
+    # Credential Access (3 techniques)
+    T1110:
+      name: "Brute Force"
+      tactic: "Credential Access"
+      
+    T1040:
+      name: "Network Sniffing"
+      tactic: "Credential Access"
+      
+    T1557.002:
+      name: "Man-in-the-Middle: ARP Cache Poisoning"
+      tactic: "Credential Access"
+    
+    # Initial Access (2 techniques)
+    T1190:
+      name: "Exploit Public-Facing Application"
+      tactic: "Initial Access"
+    
+    # Persistence (1 technique)
+    T1505.003:
+      name: "Server Software Component: Web Shell"
+      tactic: "Persistence"
+    
+    # Collection (2 techniques)
+    T1074:
+      name: "Data Staged"
+      tactic: "Collection"
+      
+    T1119:
+      name: "Automated Collection"
+      tactic: "Collection"
+    
+    # Impact (1 technique)
+    T1498:
+      name: "Network Denial of Service"
+      tactic: "Impact"
+
+
+# Visualization Settings
+visualization:
+  output_dir: "reports"
+  formats: ["html", "png", "pdf"]
+  dpi: 300
+  style: "seaborn-v0_8-darkgrid"
+  
+  plots:
+    - confusion_matrix
+    - roc_curve
+    - feature_importance
+    - attack_timeline
+    - mitre_heatmap
+    - network_topology
+    
+# Logging Settings
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  output_dir: "logs"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  
+# Performance Settings
+performance:
+  n_jobs: -1  # Use all CPU cores
+  cache_size: 1000  # MB
+  batch_processing: true
+  batch_size: 10000
